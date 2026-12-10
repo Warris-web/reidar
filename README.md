@@ -113,3 +113,4 @@ openssl rand -base64 48
 
 Add the result to `.env.local` and your production hosting environment. Do not commit the secret. Demo sessions cannot create Stripe Checkout sessions, retrieve Stripe session details, or send team invitations. The payment distribution panel is read-only in demo mode.
 # reidar
+# reidar
