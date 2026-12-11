@@ -48,3 +48,15 @@ export async function signOut() {
   }
   redirect('/login');
 }
+
+export async function requestPasswordReset(formData: FormData) {
+  const email = String(formData.get('email') || '').trim().toLowerCase();
+  if (!email) redirect('/login?error=Enter%20your%20email%20address%20to%20reset%20your%20password');
+  const supabase = await createClient();
+  const origin = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${origin}/auth/callback?next=/auth/reset-password`,
+  });
+  if (error) redirect(`/login?error=${encodeURIComponent(error.message)}`);
+  redirect('/login?message=If%20an%20account%20exists%20for%20that%20email%2C%20a%20password%20reset%20link%20has%20been%20sent');
+}

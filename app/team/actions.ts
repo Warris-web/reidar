@@ -29,8 +29,56 @@ export async function inviteMember(formData: FormData): Promise<InviteResult> {
   const admin = createSupabaseAdmin(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
   const token = randomBytes(32).toString('hex');
   const tokenHash = createHash('sha256').update(token).digest('hex');
-  const { error: insertError } = await admin.from('organisation_invitations').insert({ organisation_id: organisationId, email, role, token_hash: tokenHash, invited_by: user.id });
-  if (insertError) return { ok: false, message: insertError.message };
+  const serviceKeyParts = serviceKey.split('.');
+let keyRole = 'not-a-JWT';
+
+try {
+  if (serviceKeyParts.length === 3) {
+    const payload = JSON.parse(
+      Buffer.from(serviceKeyParts[1], 'base64url').toString()
+    );
+    keyRole = payload.role || 'role-not-found';
+  }
+} catch {
+  keyRole = 'unable-to-decode';
+}
+
+console.log('[REIDAR INVITATION DIAGNOSTICS]', {
+  project: new URL(url).hostname,
+  keyRole,
+  keyPrefix: serviceKey.startsWith('sb_secret_')
+    ? 'new-secret-key'
+    : serviceKey.startsWith('eyJ')
+      ? 'JWT-key'
+      : 'unknown',
+  organisationId,
+  authenticatedUserId: user.id,
+});
+
+const { error: insertError } = await admin
+  .from('organisation_invitations')
+  .insert({
+    organisation_id: organisationId,
+    email,
+    role,
+    token_hash: tokenHash,
+    invited_by: user.id
+  });
+
+if (insertError) {
+  console.error('[REIDAR INVITATION INSERT FAILED]', {
+    message: insertError.message,
+    code: insertError.code,
+    details: insertError.details,
+    hint: insertError.hint,
+  });
+
+  return {
+    ok: false,
+    message: insertError.message
+  };
+}
+ 
 
   const origin = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
   const inviteUrl = `${origin}/auth/accept-invite?token=${token}`;

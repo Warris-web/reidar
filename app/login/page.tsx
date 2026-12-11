@@ -1,4 +1,4 @@
-import { signIn, signUp } from './actions';
+import { signIn, signUp, requestPasswordReset } from './actions';
 import { startDemo } from './demo-actions';
 import { DEMO_ROLES } from '@/lib/demo-session';
 
@@ -13,6 +13,7 @@ export default async function LoginPage({ searchParams }: Props) {
       {params.demoError ? <div className="auth-alert">{params.demoError}</div> : null}
       {params.message ? <div className="auth-success">{params.message}</div> : null}
       <form action={signIn} className="auth-form"><input type="hidden" name="next" value={params.next || "/"}/><label>Email address<input className="input" type="email" name="email" placeholder="you@company.com" required autoComplete="email"/></label><label>Password<input className="input" type="password" name="password" placeholder="Your password" required autoComplete="current-password"/></label><button className="btn primary auth-submit" type="submit">Sign in to REIDAR</button></form>
+      <details className="signup-details"><summary>Forgot your password?</summary><form action={requestPasswordReset} className="auth-form signup-form"><label>Email address<input className="input" type="email" name="email" placeholder="you@company.com" required autoComplete="email"/></label><button className="btn auth-submit" type="submit">Send password reset link</button></form></details>
       <div className="auth-divider"><span>OR EXPLORE REIDAR</span></div>
       <div className="demo-intro"><strong>Explore with a demo account</strong><p className="panel-note">Choose a role to enter a preloaded sample workspace. Demo activity is isolated and cannot access live payments or customer records.</p></div>
       <div className="demo-role-grid">{Object.entries(DEMO_ROLES).map(([key, profile]) => <form action={startDemo} key={key}><input type="hidden" name="role" value={key}/><button className="demo-role" type="submit"><span>{profile.label}</span><small>{profile.email}</small><b>Explore dashboard →</b></button></form>)}</div>
